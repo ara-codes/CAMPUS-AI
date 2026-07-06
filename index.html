@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraStudy AI - Cognitive Load Balanced Study Planner</title>
+  <meta name="description" content="Generate optimized daily study schedules balanced by difficulty, priority, and exam urgency. Built-in Pomodoro timer for study sessions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>AuraStudy <span class="accent-text">AI</span></h1>
+          <p class="subtitle">Cognitive Load Balanced Study Planner</p>
+        </div>
+      </div>
+      <button id="theme-toggle" class="btn-icon" aria-label="Toggle dark mode">
+        <!-- Sun Icon -->
+        <svg aria-hidden="true" class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Moon Icon -->
+        <svg aria-hidden="true" class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="app-container">
+    
+    <!-- Left Column: Input Form & Settings -->
+    <section class="setup-section" aria-label="Study settings and subject queue">
+      
+      <!-- Card: Time Budget -->
+      <div class="card modern-card">
+        <div class="card-header">
+          <div class="card-icon bg-primary-soft">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h3>1. Time & Method</h3>
+        </div>
+        <div class="card-body">
+          <div class="form-group">
+            <label for="available-hours">Available Study Time (Hours)</label>
+            <div class="range-input-container">
+              <input type="range" id="available-hours" min="1" max="12" step="0.5" value="4">
+              <span id="hours-display" class="badge badge-primary">4 hrs</span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="study-focus">Study Focus / Intensity</label>
+            <select id="study-focus">
+              <option value="balanced" selected>Balanced Focus (Normal)</option>
+              <option value="exam-prep">Exam Prep (High Intensity / Focus on Weaknesses)</option>
+              <option value="deep-work">Deep Work (Fewer, Longer study blocks)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="study-method">Interval Technique</label>
+            <select id="study-method">
+              <option value="pomodoro" selected>Pomodoro (25m Study / 5m Break)</option>
+              <option value="ultradian">Ultradian Rhythm (50m Study / 10m Break)</option>
+              <option value="standard">Standard Blocks (45m Study / 15m Break)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card: Add Subject -->
+      <div class="card modern-card">
+        <div class="card-header">
+          <div class="card-icon bg-success-soft">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+          </div>
+          <h3 id="form-card-title">2. Add Subject</h3>
+        </div>
+        <form id="subject-form" class="card-body">
+          <div class="form-group">
+            <label for="subject-name">Subject / Topic Name</label>
+            <input type="text" id="subject-name" placeholder="e.g. Organic Chemistry, Calculus" required>
+          </div>
+
+          <div class="grid-2-col">
+            <div class="form-group">
+              <label for="subject-difficulty">Difficulty</label>
+              <select id="subject-difficulty">
+                <option value="easy">Easy (Low Load)</option>
+                <option value="medium" selected>Medium (Moderate)</option>
+                <option value="hard">Hard (High Load)</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label for="subject-priority">Priority</label>
+              <select id="subject-priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="days-to-exam">Days Until Exam / Deadline</label>
+            <input type="number" id="days-to-exam" min="1" max="365" value="7" placeholder="e.g. 7 days">
+          </div>
+
+          <button type="submit" id="submit-subject-btn" class="btn btn-secondary btn-full">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span id="submit-subject-text">Add Subject</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Card: Subject List -->
+      <div class="card modern-card">
+        <div class="card-header">
+          <div class="card-icon bg-info-soft">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6"></line>
+              <line x1="8" y1="12" x2="21" y2="12"></line>
+              <line x1="8" y1="18" x2="21" y2="18"></line>
+              <line x1="3" y1="6" x2="3.01" y2="6"></line>
+              <line x1="3" y1="12" x2="3.01" y2="12"></line>
+              <line x1="3" y1="18" x2="3.01" y2="18"></line>
+            </svg>
+          </div>
+          <h3>3. Subjects Queue</h3>
+        </div>
+        <div class="card-body">
+          <ul id="subject-list" class="subject-list">
+            <!-- Dynamically populated -->
+            <li class="empty-list-msg">No subjects added yet. Add at least one subject to start.</li>
+          </ul>
+        </div>
+      </div>
+
+      <button id="generate-schedule-btn" class="btn btn-primary btn-full btn-large" disabled>
+        <svg aria-hidden="true" class="sparkle-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+        </svg>
+        <span>Generate Daily Schedule</span>
+      </button>
+
+    </section>
+
+    <!-- Right Column: Output & Timer -->
+    <section class="output-section" aria-label="Generated Study Plan and Interactive Timer">
+      
+      <!-- Welcome Card (Default) -->
+      <div id="welcome-card" class="card modern-card welcome-card">
+        <div class="welcome-hero">
+          <div class="hero-graphic">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+              <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
+            </svg>
+          </div>
+          <h2>Ready to Supercharge Your Study Session?</h2>
+          <p>AuraStudy AI uses intelligent cognitive scheduling models. We analyze subject difficulty, balance study block difficulty, schedule appropriate break windows, and prioritize subjects with tight deadlines.</p>
+        </div>
+        <div class="tips-grid">
+          <div class="tip-item">
+            <h4>🧠 Spaced Practice</h4>
+            <p>Distributing study chunks over time improves retrieval strength compared to cramming.</p>
+          </div>
+          <div class="tip-item">
+            <h4>⚖️ Cognitive Balancing</h4>
+            <p>Alternating difficult (e.g. Math) and easy (e.g. Reading) subjects mitigates mental fatigue.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading Screen -->
+      <div id="loading-card" class="card modern-card loading-card" style="display: none;">
+        <div class="loader-spinner">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="animate-spin">
+            <line x1="12" y1="2" x2="12" y2="6"></line>
+            <line x1="12" y1="18" x2="12" y2="22"></line>
+            <line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line>
+            <line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line>
+            <line x1="2" y1="12" x2="6" y2="12"></line>
+            <line x1="18" y1="12" x2="22" y2="12"></line>
+            <line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line>
+            <line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line>
+          </svg>
+        </div>
+        <h3 id="loader-title">Consulting Study Agent...</h3>
+        <p id="loader-subtitle" class="pulse-text">Balancing cognitive loads</p>
+        
+        <div class="loading-pipeline">
+          <div class="pipeline-step" id="step-1">
+            <span class="step-bullet">1</span>
+            <span class="step-text">Evaluating subject weights</span>
+          </div>
+          <div class="pipeline-step" id="step-2">
+            <span class="step-bullet">2</span>
+            <span class="step-text">Balancing cognitive fatigue</span>
+          </div>
+          <div class="pipeline-step" id="step-3">
+            <span class="step-bullet">3</span>
+            <span class="step-text">Structuring review breaks</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule Results View -->
+      <div id="schedule-card" class="schedule-result" style="display: none;">
+        
+        <!-- Controls bar -->
+        <div class="results-actions">
+          <h3>Your AI-Optimized Daily Plan</h3>
+          <div class="actions-group">
+            <button id="print-schedule-btn" class="btn btn-secondary btn-small">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              Print / Save PDF
+            </button>
+            <button id="clear-schedule-btn" class="btn btn-danger btn-small">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Schedule Dashboard Metrics -->
+        <div class="schedule-summary-cards">
+          <div class="summary-card">
+            <span class="summary-label">Total Duration</span>
+            <span class="summary-value" id="summary-total-hours">4.0 Hours</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Study Slots</span>
+            <span class="summary-value" id="summary-study-slots">6 blocks</span>
+          </div>
+          <div class="summary-card">
+            <span class="summary-label">Break Slots</span>
+            <span class="summary-value" id="summary-break-slots">5 blocks</span>
+          </div>
+        </div>
+
+        <!-- Timeline Chronological View -->
+        <div id="schedule-timeline" class="timeline-container">
+          <!-- Dynamically populated -->
+        </div>
+
+      </div>
+
+      <!-- Integrated Timer Section -->
+      <div id="timer-card" class="card modern-card timer-card" style="display: none;">
+        <div class="card-header">
+          <div class="card-icon bg-warning-soft">
+            <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div>
+            <h3 id="timer-title">Active Study Session</h3>
+            <p id="timer-subject-display" class="timer-subtitle">Physics Study block</p>
+          </div>
+        </div>
+        
+        <div class="card-body timer-body">
+          <div class="timer-visual-wrapper">
+            <svg aria-hidden="true" class="timer-ring-svg" viewBox="0 0 120 120">
+              <circle class="timer-ring-bg" cx="60" cy="60" r="54"></circle>
+              <circle id="timer-progress-ring" class="timer-ring-fill" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <div class="timer-text-overlay">
+              <span id="timer-countdown">25:00</span>
+              <span id="timer-phase-badge" class="badge badge-primary">STUDY</span>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button id="timer-play-btn" class="btn btn-primary btn-circle" aria-label="Play">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </button>
+            <button id="timer-pause-btn" class="btn btn-secondary btn-circle" aria-label="Pause" style="display: none;">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="5" x2="18" y2="19"></line>
+                <line x1="6" y1="5" x2="6" y2="19"></line>
+              </svg>
+            </button>
+            <button id="timer-skip-btn" class="btn btn-secondary btn-circle-small" aria-label="Skip session">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                <line x1="19" y1="5" x2="19" y2="19"></line>
+              </svg>
+            </button>
+            <button id="timer-reset-btn" class="btn btn-secondary btn-circle-small" aria-label="Reset session">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p>© 2026 AuraStudy AI. Designed for maximum focus and learning science principles.</p>
+      <div class="footer-badges">
+        <span class="tech-badge">Vanilla JS</span>
+        <span class="tech-badge">Active Recall</span>
+        <span class="tech-badge">Pomodoro</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
